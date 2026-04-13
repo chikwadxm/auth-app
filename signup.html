@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Frontend</title>
+    <link rel="stylesheet" href="styles/global.css" />
+  </head>
+  <body
+    class="flex min-h-screen bg-[#f5f2ec] text-[#0d0d0d] text-white font-[sans-serif] overflow-hidden"
+  >
+    <div
+      class="w-[42%] bg-[#0d0d0d] flex flex-col justify-between p-12 relative overflow-hidden panel-left"
+    >
+      <div class="brand">Vault<span>ly</span></div>
+      <div>
+        <div class="tagline">Your Products Organized Always.</div>
+      </div>
+      <p class="sub-tagline">
+        The Platform for growing teams who need inventory and product management
+        that actually works.
+      </p>
+      <ul class="features">
+        <li>Real-time inventory tracking</li>
+        <li>Multi-user team collaboration</li>
+        <li>Smart product categorization</li>
+        <li>Analytics & reporting</li>
+      </ul>
+    </div>
+    <div class="panel-right">
+      <div class="form-card">
+        <h1 class="form-heading">Create An Account</h1>
+        <p class="form-sub">Get started — it's completely free.</p>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" placeholder="First Name" />
+            <span class="error-msg" id="err-firstName">Required</span>
+          </div>
+          <div class="field-group">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" placeholder="Last Name" />
+            <span class="error-msg" id="err-lastName">Required</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="username(abu123)" />
+          <span class="error-msg" id="err-username"
+            >Required (min 3 chars)</span
+          >
+        </div>
+
+        <div class="field-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" placeholder="josh@example.com" />
+          <span class="error-msg" id="err-email">Enter a valid email</span>
+        </div>
+
+        <div class="field-group">
+          <label for="phone">Phone number</label>
+          <input type="tel" id="phone" placeholder="+1 555 000 0000" />
+          <span class="error-msg" id="err-phone"
+            >Enter a valid phone number</span
+          >
+        </div>
+
+        <div class="field-group">
+          <label for="role">Role</label>
+          <select id="role">
+            <option value="">Select a role…</option>
+            <option value="admin">Admin</option>
+            <option value="manager">Manager</option>
+            <option value="staff">Staff</option>
+            <option value="viewer">Viewer</option>
+          </select>
+          <span class="error-msg" id="err-role">Please select a role</span>
+        </div>
+
+        <div class="field-group">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              placeholder="Min. 8 characters"
+            />
+            <span class="toggle-pw" id="togglePw">Show</span>
+          </div>
+          <div class="strength-bar">
+            <div class="strength-fill" id="strengthFill"></div>
+          </div>
+          <span class="strength-label" id="strengthLabel"
+            >Enter a Password</span
+          >
+          <span class="error-msg" id="err-password">Min. 8 characters</span>
+        </div>
+
+        <div class="field-group">
+          <label for="confirmPassword">Confirm password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="confirmPassword"
+              placeholder="Repeat password"
+            />
+            <span class="toggle-pw" id="toggleCPw">Show</span>
+          </div>
+          <span class="error-msg" id="err-confirmPassword"
+            >Passwords do not match</span
+          >
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="terms" />
+          <label for="terms">
+            I agree to the <a href="#">Terms of Service</a> and
+            <a href="#">Privacy Policy</a>
+          </label>
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">
+          Create Account
+        </button>
+
+        <div class="divider">or</div>
+
+        <p class="signin-link">
+          Already have an account? <a href="login.html">Sign in</a>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // Toggle password visibility
+      function toggleVisibility(inputId, toggleId) {
+        const input = document.getElementById(inputId);
+        const toggle = document.getElementById(toggleId);
+        toggle.addEventListener("click", () => {
+          if (input.type === "password") {
+            input.type = "text";
+            toggle.textContent = "Hide";
+          } else {
+            input.type = "password";
+            toggle.textContent = "Show";
+          }
+        });
+      }
+      toggleVisibility("password", "togglePw");
+      toggleVisibility("confirmPassword", "toggleCPw");
+
+      // Password strength
+      document
+        .getElementById("password")
+        .addEventListener("input", function () {
+          const val = this.value;
+          const fill = document.getElementById("strengthFill");
+          const label = document.getElementById("strengthLabel");
+          let score = 0;
+          if (val.length >= 8) score++;
+          if (/[A-Z]/.test(val)) score++;
+          if (/[0-9]/.test(val)) score++;
+          if (/[^A-Za-z0-9]/.test(val)) score++;
+
+          const levels = [
+            { pct: "0%", color: "", text: "Enter a password" },
+            { pct: "25%", color: "#e74c3c", text: "Weak" },
+            { pct: "50%", color: "#e67e22", text: "Fair" },
+            { pct: "75%", color: "#f1c40f", text: "Good" },
+            { pct: "100%", color: "#27ae60", text: "Strong" },
+          ];
+
+          const lvl = val.length === 0 ? levels[0] : levels[score];
+          fill.style.width = lvl.pct;
+          fill.style.background = lvl.color;
+          label.textContent = lvl.text;
+          label.style.color = lvl.color || "#6b6760";
+        });
+
+      // Validation
+      function showError(id, msg) {
+        const el = document.getElementById("err-" + id);
+        const input = document.getElementById(id);
+        if (el) {
+          el.textContent = msg;
+          el.classList.add("show");
+        }
+        if (input) input.classList.add("error");
+      }
+
+      function clearError(id) {
+        const el = document.getElementById("err-" + id);
+        const input = document.getElementById(id);
+        if (el) el.classList.remove("show");
+        if (input) input.classList.remove("error");
+      }
+
+      function showToast(msg, type = "success") {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = `toast ${type} show`;
+        setTimeout(() => toast.classList.remove("show"), 3500);
+      }
+
+      function handleSubmit() {
+        let valid = true;
+
+        const firstName = document.getElementById("firstName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        const username = document.getElementById("username").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const role = document.getElementById("role").value;
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirmPassword").value;
+        const terms = document.getElementById("terms").checked;
+
+        [
+          "firstName",
+          "lastName",
+          "username",
+          "email",
+          "phone",
+          "role",
+          "password",
+          "confirmPassword",
+        ].forEach(clearError);
+
+        if (!firstName) {
+          showError("firstName", "First name is required");
+          valid = false;
+        }
+        if (!lastName) {
+          showError("lastName", "Last name is required");
+          valid = false;
+        }
+        if (username.length < 3) {
+          showError("username", "Min. 3 characters");
+          valid = false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showError("email", "Enter a valid email");
+          valid = false;
+        }
+        if (phone && !/^[+\d\s\-()]{7,}$/.test(phone)) {
+          showError("phone", "Invalid phone number");
+          valid = false;
+        }
+        if (!role) {
+          showError("role", "Please select a role");
+          valid = false;
+        }
+        if (password.length < 8) {
+          showError("password", "Min. 8 characters");
+          valid = false;
+        }
+        if (password !== confirm) {
+          showError("confirmPassword", "Passwords do not match");
+          valid = false;
+        }
+
+        if (!terms) {
+          showToast("Please accept the terms to continue.", "fail");
+          return;
+        }
+
+        if (!valid) {
+          showToast("Please fix the errors above.", "fail");
+          return;
+        }
+
+        const btn = document.getElementById("submitBtn");
+        btn.disabled = true;
+        btn.textContent = "Creating account…";
+
+        // Simulate API call
+        setTimeout(() => {
+          const payload = {
+            firstName,
+            lastName,
+            username,
+            email,
+            phone,
+            role,
+            password,
+          };
+          console.log("User signup payload:", payload);
+          showToast("Account created successfully! 🎉", "success");
+          btn.textContent = "Account Created ✓";
+        }, 1400);
+      }
+    </script>
+  </body>
+</html>

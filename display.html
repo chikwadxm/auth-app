@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product-Display</title>
+    <link rel="stylesheet" href="styles/display.css" />
+  </head>
+  <body>
+    <nav>
+      <div class="brand">Vault<span>ly</span></div>
+      <ul class="nav-links">
+        <li><a href="signup.html">Users</a></li>
+        <li><a href="product.html">Add Product</a></li>
+        <li><a href="display.html" class="active">Catalogue</a></li>
+      </ul>
+    </nav>
+
+    <!-- Hero -->
+
+    <div class="hero-band">
+      <h1 class="hero-title">Product Catalogue</h1>
+      <p class="hero-sub">
+        Manage, Monitor and Publish your product inventory.
+      </p>
+      <div class="stats-row" id="statsRow">
+        <div class="stat-pill">
+          <div class="num" id="statTotal">0</div>
+          <div class="lbl">Total Products</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num" id="statPublished">0</div>
+          <div class="lbl">Published</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num" id="statLow">0</div>
+          <div class="lbl">Low Stock</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num" id="statFeatured">0</div>
+          <div class="lbl">Featured</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search products…"
+          oninput="applyFilters()"
+        />
+      </div>
+      <select class="filter-select" id="catFilter" onchange="applyFilters()">
+        <option value="">All Categories</option>
+        <option>Electronics</option>
+        <option>Clothing & Apparel</option>
+        <option>Home & Kitchen</option>
+        <option>Sports & Outdoors</option>
+        <option>Beauty & Health</option>
+      </select>
+      <select class="filter-select" id="sortFilter" onchange="applyFilters()">
+        <option value="name-asc">Name A–Z</option>
+        <option value="name-desc">Name Z–A</option>
+        <option value="price-asc">Price ↑</option>
+        <option value="price-desc">Price ↓</option>
+        <option value="stock-asc">Stock ↑</option>
+      </select>
+      <div class="view-toggle">
+        <button
+          class="view-btn active"
+          id="gridBtn"
+          onclick="setView('grid')"
+          title="Grid view"
+        >
+          ⊞
+        </button>
+        <button
+          class="view-btn"
+          id="listBtn"
+          onclick="setView('list')"
+          title="List view"
+        >
+          ☰
+        </button>
+      </div>
+      <a class="btn-add" href="product.html">+ Add Product</a>
+    </div>
+
+    <!-- Category filter chips -->
+
+    <div class="filters-strip">
+      <button class="filter-chip active" onclick="chipFilter(this, '')">
+        All
+      </button>
+      <button class="filter-chip" onclick="chipFilter(this, 'published')">
+        Published
+      </button>
+      <button class="filter-chip" onclick="chipFilter(this, 'draft')">
+        Draft
+      </button>
+      <button class="filter-chip" onclick="chipFilter(this, 'featured')">
+        Featured
+      </button>
+      <button class="filter-chip" onclick="chipFilter(this, 'low')">
+        Low Stock
+      </button>
+      <button class="filter-chip" onclick="chipFilter(this, 'out')">
+        Out of Stock
+      </button>
+    </div>
+
+    <!-- Products -->
+
+    <div class="content-area">
+      <!-- Grid -->
+      <div class="product-grid" id="productGrid"></div>
+
+      <!-- Table -->
+      <div class="product-table" id="productTable">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th class="sortable">Price</th>
+              <th class="sortable">Stock</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState" style="display: none">
+        <div class="empty-icon">📦</div>
+        <div class="empty-title">No products found</div>
+        <p>Try adjusting your search or filters.</p>
+      </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <div class="modal-header">
+          <div>
+            <div class="modal-category" id="mCategory"></div>
+            <div class="modal-name" id="mName"></div>
+            <div class="modal-brand" id="mBrand"></div>
+          </div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-img" id="mImg"></div>
+        <p class="modal-desc" id="mDesc"></p>
+        <div class="modal-meta-grid" id="mMeta"></div>
+        <div style="margin-bottom: 0.6rem">
+          <div
+            style="
+              font-size: 0.72rem;
+              text-transform: uppercase;
+              letter-spacing: 0.06em;
+              color: var(--slate);
+              margin-bottom: 0.5rem;
+            "
+          >
+            Tags
+          </div>
+          <div class="modal-tags" id="mTags"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      // ----- Seed data -----
+      const SEED_PRODUCTS = [
+        {
+          id: 1,
+          name: "Wireless Noise-Cancelling Headphones",
+          description:
+            "Premium over-ear headphones with industry-leading noise cancellation, 30-hour battery life, and multipoint Bluetooth connectivity.",
+          category: "Electronics",
+          brand: "SoundCore",
+          tags: ["audio", "wireless", "featured"],
+          price: 299.99,
+          comparePrice: 349.99,
+          sku: "HDPH-WNC-001",
+          quantity: 45,
+          published: true,
+          featured: true,
+          emoji: "🎧",
+        },
+        {
+          id: 2,
+          name: "Organic Cotton Oversized Tee",
+          description:
+            "Sustainably sourced organic cotton tee in a relaxed, oversized fit. Available in 12 earthy colorways.",
+          category: "Clothing & Apparel",
+          brand: "EarthThread",
+          tags: ["organic", "unisex", "sustainable"],
+          price: 42.0,
+          comparePrice: null,
+          sku: "TEE-ORG-XL",
+          quantity: 120,
+          published: true,
+          featured: false,
+          emoji: "👕",
+        },
+        {
+          id: 3,
+          name: 'Cast Iron Skillet 12"',
+          description:
+            "Pre-seasoned cast iron skillet perfect for searing, baking, and campfire cooking. Heirloom quality.",
+          category: "Home & Kitchen",
+          brand: "Ironclad",
+          tags: ["cookware", "cast iron", "durable"],
+          price: 89.95,
+          comparePrice: 110.0,
+          sku: "SKL-CI-12",
+          quantity: 3,
+          published: true,
+          featured: false,
+          emoji: "🍳",
+        },
+        {
+          id: 4,
+          name: "Ultralight Trail Running Shoes",
+          description:
+            "Engineered for speed on technical terrain. Breathable mesh upper, Vibram outsole, 4mm drop.",
+          category: "Sports & Outdoors",
+          brand: "Strideform",
+          tags: ["running", "trail", "ultralight"],
+          price: 155.0,
+          comparePrice: null,
+          sku: "SHOE-TRL-M10",
+          quantity: 0,
+          published: true,
+          featured: true,
+          emoji: "👟",
+        },
+        {
+          id: 5,
+          name: "Vitamin C Brightening Serum",
+          description:
+            "15% L-Ascorbic Acid with Ferulic Acid and Vitamin E. Visibly reduces dark spots in 4 weeks.",
+          category: "Beauty & Health",
+          brand: "Luminae",
+          tags: ["skincare", "vitamin-c", "brightening"],
+          price: 68.0,
+          comparePrice: 85.0,
+          sku: "SERUM-VC-30ML",
+          quantity: 18,
+          published: true,
+          featured: false,
+          emoji: "🧴",
+        },
+        {
+          id: 6,
+          name: "4K Mirrorless Camera",
+          description:
+            "Compact mirrorless with 26MP sensor, in-body stabilisation, and 4K 60fps video. Perfect for hybrid shooters.",
+          category: "Electronics",
+          brand: "PixelMark",
+          tags: ["camera", "4k", "photography"],
+          price: 1299.0,
+          comparePrice: 1499.0,
+          sku: "CAM-MLX-4K",
+          quantity: 7,
+          published: false,
+          featured: false,
+          emoji: "📷",
+        },
+        {
+          id: 7,
+          name: "Merino Wool Base Layer",
+          description:
+            "Next-to-skin merino layer that regulates temperature across a wide range of conditions. Anti-odour and machine washable.",
+          category: "Clothing & Apparel",
+          brand: "Woolcraft",
+          tags: ["merino", "base-layer", "hiking"],
+          price: 94.0,
+          comparePrice: null,
+          sku: "BL-MERINO-M",
+          quantity: 55,
+          published: true,
+          featured: false,
+          emoji: "🧥",
+        },
+        {
+          id: 8,
+          name: "Bamboo Cutting Board Set",
+          description:
+            "Set of 3 organic bamboo cutting boards with juice grooves and non-slip feet. Eco-friendly and knife-safe.",
+          category: "Home & Kitchen",
+          brand: "GreenChop",
+          tags: ["kitchen", "bamboo", "eco"],
+          price: 39.99,
+          comparePrice: 52.0,
+          sku: "CB-BAMB-3PK",
+          quantity: 2,
+          published: true,
+          featured: false,
+          emoji: "🪵",
+        },
+      ];
+
+      let products = [...SEED_PRODUCTS];
+      let filteredProducts = [...products];
+      let activeChip = "";
+      let currentView = "grid";
+
+      // Update stats
+      function updateStats() {
+        document.getElementById("statTotal").textContent = products.length;
+        document.getElementById("statPublished").textContent = products.filter(
+          (p) => p.published
+        ).length;
+        document.getElementById("statLow").textContent = products.filter(
+          (p) => p.quantity > 0 && p.quantity <= 5
+        ).length;
+        document.getElementById("statFeatured").textContent = products.filter(
+          (p) => p.featured
+        ).length;
+      }
+
+      function stockBadge(qty) {
+        if (qty === 0)
+          return '<span class="stock-badge out-stock">Out of stock</span>';
+        if (qty <= 5)
+          return `<span class="stock-badge low-stock">${qty} left</span>`;
+        return `<span class="stock-badge in-stock">${qty} in stock</span>`;
+      }
+
+      function renderGrid(list) {
+        const grid = document.getElementById("productGrid");
+        grid.innerHTML = list
+          .map(
+            (p, i) => `
+        <div class="product-card" onclick="openModal(${
+          p.id
+        })" style="animation-delay:${i * 0.05}s">
+          <div class="card-img-wrap">
+            <div class="card-img">${p.emoji}</div>
+            ${
+              p.featured
+                ? '<div class="featured-dot" title="Featured"></div>'
+                : ""
+            }
+          </div>
+          <div class="card-body">
+            <div class="card-category">${p.category}</div>
+            <div class="card-name">${p.name}</div>
+            <div class="card-brand">${p.brand}</div>
+            <div class="card-footer">
+              <div>
+                <span class="card-price">$${p.price.toFixed(2)}</span>
+                ${
+                  p.comparePrice
+                    ? `<span class="card-compare">$${p.comparePrice.toFixed(
+                        2
+                      )}</span>`
+                    : ""
+                }
+              </div>
+              ${stockBadge(p.quantity)}
+            </div>
+          </div>
+        </div>
+      `
+          )
+          .join("");
+      }
+
+      function renderTable(list) {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = list
+          .map(
+            (p) => `
+        <tr onclick="openModal(${p.id})">
+          <td>
+            <div style="display:flex;align-items:center;gap:0.7rem;">
+              <span style="font-size:1.5rem">${p.emoji}</span>
+              <div>
+                <div class="td-name">${p.name}</div>
+                <div class="td-category">${p.sku}</div>
+              </div>
+            </div>
+          </td>
+          <td class="td-category">${p.category}</td>
+          <td class="td-price">$${p.price.toFixed(2)}</td>
+          <td>${stockBadge(p.quantity)}</td>
+          <td>
+            <span class="status-dot ${
+              p.published ? "dot-published" : "dot-draft"
+            }"></span>
+            ${p.published ? "Published" : "Draft"}
+          </td>
+          <td onclick="event.stopPropagation()">
+            <div class="row-actions">
+              <button class="action-btn" onclick="editProduct(${
+                p.id
+              })">Edit</button>
+              <button class="action-btn delete" onclick="deleteProduct(${
+                p.id
+              })">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `
+          )
+          .join("");
+      }
+
+      function render() {
+        const empty = document.getElementById("emptyState");
+        if (filteredProducts.length === 0) {
+          document.getElementById("productGrid").innerHTML = "";
+          document.getElementById("tableBody").innerHTML = "";
+          empty.style.display = "block";
+        } else {
+          empty.style.display = "none";
+          renderGrid(filteredProducts);
+          renderTable(filteredProducts);
+        }
+      }
+
+      function applyFilters() {
+        const q = document.getElementById("searchInput").value.toLowerCase();
+        const cat = document.getElementById("catFilter").value;
+        const srt = document.getElementById("sortFilter").value;
+
+        filteredProducts = products.filter((p) => {
+          const matchSearch =
+            p.name.toLowerCase().includes(q) ||
+            p.brand.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q);
+          const matchCat = !cat || p.category === cat;
+          let matchChip = true;
+          if (activeChip === "published") matchChip = p.published;
+          else if (activeChip === "draft") matchChip = !p.published;
+          else if (activeChip === "featured") matchChip = p.featured;
+          else if (activeChip === "low")
+            matchChip = p.quantity > 0 && p.quantity <= 5;
+          else if (activeChip === "out") matchChip = p.quantity === 0;
+          return matchSearch && matchCat && matchChip;
+        });
+
+        // Sort
+        filteredProducts.sort((a, b) => {
+          if (srt === "name-asc") return a.name.localeCompare(b.name);
+          if (srt === "name-desc") return b.name.localeCompare(a.name);
+          if (srt === "price-asc") return a.price - b.price;
+          if (srt === "price-desc") return b.price - a.price;
+          if (srt === "stock-asc") return a.quantity - b.quantity;
+          return 0;
+        });
+
+        render();
+      }
+
+      function chipFilter(el, val) {
+        document
+          .querySelectorAll(".filter-chip")
+          .forEach((c) => c.classList.remove("active"));
+        el.classList.add("active");
+        activeChip = val;
+        applyFilters();
+      }
+
+      function setView(v) {
+        currentView = v;
+        document
+          .getElementById("productGrid")
+          .classList.toggle("hidden", v !== "grid");
+        document
+          .getElementById("productTable")
+          .classList.toggle("visible", v === "list");
+        document
+          .getElementById("gridBtn")
+          .classList.toggle("active", v === "grid");
+        document
+          .getElementById("listBtn")
+          .classList.toggle("active", v === "list");
+      }
+
+      // Modal
+      function openModal(id) {
+        const p = products.find((x) => x.id === id);
+        if (!p) return;
+
+        document.getElementById("mCategory").textContent = p.category;
+        document.getElementById("mName").textContent = p.name;
+        document.getElementById("mBrand").textContent = "by " + p.brand;
+        document.getElementById("mDesc").textContent = p.description;
+        document.getElementById("mImg").textContent = p.emoji;
+
+        const discount = p.comparePrice
+          ? Math.round((1 - p.price / p.comparePrice) * 100)
+          : null;
+
+        document.getElementById("mMeta").innerHTML = `
+        <div class="meta-item">
+          <div class="meta-label">Price</div>
+          <div class="meta-value">$${p.price.toFixed(2)} ${
+          discount
+            ? `<span style="color:var(--rust);font-size:0.8rem;">(${discount}% off)</span>`
+            : ""
+        }</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Stock</div>
+          <div class="meta-value">${p.quantity} units</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">SKU</div>
+          <div class="meta-value" style="font-size:0.82rem;font-family:monospace">${
+            p.sku
+          }</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Status</div>
+          <div class="meta-value">${
+            p.published ? "✅ Published" : "⬜ Draft"
+          }</div>
+        </div>
+      `;
+
+        document.getElementById("mTags").innerHTML = p.tags
+          .map((t) => `<span class="modal-tag">${t}</span>`)
+          .join("");
+
+        document.getElementById("modal").classList.add("show");
+      }
+
+      function closeModal() {
+        document.getElementById("modal").classList.remove("show");
+      }
+
+      document.getElementById("modal").addEventListener("click", function (e) {
+        if (e.target === this) closeModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+
+      function editProduct(id) {
+        showToast("Redirecting to edit page…", "success");
+      }
+
+      function deleteProduct(id) {
+        if (!confirm("Delete this product?")) return;
+        products = products.filter((p) => p.id !== id);
+        applyFilters();
+        updateStats();
+        showToast("Product deleted.", "fail");
+      }
+
+      function showToast(msg, type = "success") {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = `toast ${type} show`;
+        setTimeout(() => toast.classList.remove("show"), 3200);
+      }
+
+      // Init
+      updateStats();
+      applyFilters();
+    </script>
+  </body>
+</html>

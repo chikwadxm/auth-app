@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products</title>
+  <link rel="stylesheet" href="styles/product.css">
+</head>
+<body>
+  <nav>
+    <div class="brand">Vault<span>ly</span></div>
+    <ul class="nav-links">
+      <li><a href="signup.html">Users</a></li>
+      <li><a href="product.html" class="active">Add Product</a></li>
+      <li><a href="display.html">Catalogue</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-header">
+      <h1 class="page-title">Add a Product</h1>
+      <p class="page-sub">Fill in the details below to add a new product to your catalogue.</p>
+    </div>
+
+<!-- Progress Steps -->
+<div class="steps">
+  <div class="step active" id="step1">
+    <div class="step-num">1</div>
+    <span>Basic Info</span>
+  </div>
+  <div class="step-connector"></div>
+  <div class="step" id="step2">
+    <div class="step-num">2</div>
+    <span>Pricing & Stock</span>
+  </div>
+  <div class="step-connector"></div>
+  <div class="step" id="step3">
+    <div class="step-num">3</div>
+    <span>Media</span>
+  </div>
+  <div class="step-connector"></div>
+  <div class="step" id="step4">
+    <div class="step-num">4</div>
+    <span>Settings</span>
+  </div>
+</div>
+
+<!-- Card 1: Basic Info -->
+<div class="card">
+  <div class="card-title">Basic Information</div>
+  <div class="field-group" style="margin-bottom:1.2rem">
+    <label for="productName">Product name *</label>
+    <input type="text" id="productName" placeholder="e.g. Wireless Noise-Cancelling Headphones" />
+    <span class="error-msg" id="err-productName">Product name is required</span>
+  </div>
+
+  <div class="field-group" style="margin-bottom:1.2rem">
+    <label for="description">Description</label>
+    <textarea id="description" placeholder="Describe the product..."></textarea>
+  </div>
+
+  <div class="grid-2">
+    <div class="field-group">
+      <label for="category">Category *</label>
+      <select id="category">
+        <option value="">Select category…</option>
+        <option>Electronics</option>
+        <option>Clothing & Apparel</option>
+        <option>Home & Kitchen</option>
+        <option>Sports & Outdoors</option>
+        <option>Beauty & Health</option>
+        <option>Books & Media</option>
+        <option>Toys & Games</option>
+        <option>Other</option>
+      </select>
+      <span class="error-msg" id="err-category">Select a category</span>
+    </div>
+    <div class="field-group">
+      <label for="brand">Brand</label>
+      <input type="text" id="brand" placeholder="e.g. Sony" />
+    </div>
+  </div>
+
+  <div class="field-group" style="margin-top:1.2rem">
+    <label>Tags</label>
+    <div class="tag-input-wrap" id="tagWrap">
+      <input class="tag-input" id="tagInput" placeholder="Type a tag and press Enter…" />
+    </div>
+    <span style="font-size:0.73rem;color:var(--slate);margin-top:0.25rem;">Press Enter or comma to add</span>
+  </div>
+</div>
+
+<!-- Card 2: Pricing & Stock -->
+<div class="card">
+  <div class="card-title">Pricing & Inventory</div>
+  <div class="grid-3" style="margin-bottom:1.2rem">
+    <div class="field-group">
+      <label for="price">Price *</label>
+      <div class="input-prefix-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="price" placeholder="0.00" min="0" step="0.01" />
+      </div>
+      <span class="error-msg" id="err-price">Enter a valid price</span>
+    </div>
+    <div class="field-group">
+      <label for="comparePrice">Compare-at price</label>
+      <div class="input-prefix-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="comparePrice" placeholder="0.00" min="0" step="0.01" />
+      </div>
+    </div>
+    <div class="field-group">
+      <label for="costPerItem">Cost per item</label>
+      <div class="input-prefix-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="costPerItem" placeholder="0.00" min="0" step="0.01" />
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="field-group">
+      <label for="sku">SKU</label>
+      <input type="text" id="sku" placeholder="e.g. HDPH-001" />
+    </div>
+    <div class="field-group">
+      <label for="barcode">Barcode</label>
+      <input type="text" id="barcode" placeholder="ISBN, UPC, EAN…" />
+    </div>
+    <div class="field-group">
+      <label for="quantity">Stock quantity *</label>
+      <input type="number" id="quantity" placeholder="0" min="0" />
+      <span class="error-msg" id="err-quantity">Enter a quantity</span>
+    </div>
+  </div>
+</div>
+
+<!-- Card 3: Shipping -->
+<div class="card">
+  <div class="card-title">Shipping & Dimensions</div>
+  <div class="grid-2" style="margin-bottom:1.2rem">
+    <div class="field-group">
+      <label for="weight">Weight (kg)</label>
+      <input type="number" id="weight" placeholder="0.0" min="0" step="0.1" />
+    </div>
+    <div class="field-group">
+      <label for="weightUnit">Weight unit</label>
+      <select id="weightUnit">
+        <option>kg</option>
+        <option>g</option>
+        <option>lb</option>
+        <option>oz</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="field-group">
+      <label for="dimLength">Length (cm)</label>
+      <input type="number" id="dimLength" placeholder="0" min="0" />
+    </div>
+    <div class="field-group">
+      <label for="dimWidth">Width (cm)</label>
+      <input type="number" id="dimWidth" placeholder="0" min="0" />
+    </div>
+    <div class="field-group">
+      <label for="dimHeight">Height (cm)</label>
+      <input type="number" id="dimHeight" placeholder="0" min="0" />
+    </div>
+  </div>
+</div>
+
+<!-- Card 4: Images -->
+<div class="card">
+  <div class="card-title">Product Images</div>
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" id="imageInput" accept="image/*" multiple />
+    <div class="upload-icon">🖼</div>
+    <p class="upload-text"><strong>Click to upload</strong> or drag &amp; drop</p>
+    <p class="upload-text" style="margin-top:0.25rem; font-size:0.8rem;">PNG, JPG, WEBP — max 5MB each</p>
+  </div>
+  <div class="preview-grid" id="previewGrid"></div>
+</div>
+
+<!-- Card 5: Settings -->
+<div class="card">
+  <div class="card-title">Product Settings</div>
+  <div class="toggle-group">
+    <div>
+      <div class="toggle-label">Published</div>
+      <div class="toggle-hint">Make this product visible in your catalogue</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="published" checked />
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <div>
+      <div class="toggle-label">Track inventory</div>
+      <div class="toggle-hint">Automatically update stock as orders are placed</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="trackInventory" checked />
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <div>
+      <div class="toggle-label">Allow backorders</div>
+      <div class="toggle-hint">Let customers order even when out of stock</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="backorders" />
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <div>
+      <div class="toggle-label">Featured product</div>
+      <div class="toggle-hint">Show on the homepage and featured sections</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="featured" />
+      <span class="slider"></span>
+    </label>
+  </div>
+</div>
+
+<!-- Action bar -->
+<div class="action-bar">
+  <button class="btn-secondary" onclick="saveDraft()">Save as Draft</button>
+  <div style="display:flex;gap:1rem;">
+    <button class="btn-secondary" onclick="resetForm()">Reset</button>
+    <button class="btn-primary" id="submitBtn" onclick="handleSubmit()">Publish Product →</button>
+  </div>
+</div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+   <script>
+    // ----- Tag input -----
+    const tags = [];
+    const tagInput = document.getElementById('tagInput');
+    const tagWrap  = document.getElementById('tagWrap');
+
+    tagWrap.addEventListener('click', () => tagInput.focus());
+
+    tagInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        addTag(tagInput.value.trim().replace(/,$/, ''));
+        tagInput.value = '';
+      } else if (e.key === 'Backspace' && tagInput.value === '' && tags.length) {
+        removeTag(tags[tags.length - 1]);
+      }
+    });
+
+    function addTag(val) {
+      if (!val || tags.includes(val)) return;
+      tags.push(val);
+      renderTags();
+    }
+
+    function removeTag(val) {
+      const i = tags.indexOf(val);
+      if (i > -1) tags.splice(i, 1);
+      renderTags();
+    }
+
+    function renderTags() {
+      const existing = tagWrap.querySelectorAll('.tag');
+      existing.forEach(el => el.remove());
+      tags.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'tag';
+        div.innerHTML = `${t}<button onclick="removeTag('${t}')">✕</button>`;
+        tagWrap.insertBefore(div, tagInput);
+      });
+    }
+
+    // ----- Image upload -----
+    const imageFiles = [];
+    const zone = document.getElementById('uploadZone');
+    const imgInput = document.getElementById('imageInput');
+    const previewGrid = document.getElementById('previewGrid');
+
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      handleFiles(Array.from(e.dataTransfer.files));
+    });
+
+    imgInput.addEventListener('change', () => handleFiles(Array.from(imgInput.files)));
+
+    function handleFiles(files) {
+      files.filter(f => f.type.startsWith('image/')).forEach(f => {
+        if (imageFiles.find(x => x.name === f.name)) return;
+        imageFiles.push(f);
+        const reader = new FileReader();
+        reader.onload = ev => renderPreview(f.name, ev.target.result);
+        reader.readAsDataURL(f);
+      });
+    }
+
+    function renderPreview(name, src) {
+      const div = document.createElement('div');
+      div.className = 'preview-item';
+      div.id = 'prev-' + name;
+      div.innerHTML = `
+        <img src="${src}" alt="${name}" />
+        <button class="preview-remove" onclick="removeImage('${name}')">✕</button>
+      `;
+      previewGrid.appendChild(div);
+    }
+
+    function removeImage(name) {
+      const i = imageFiles.findIndex(f => f.name === name);
+      if (i > -1) imageFiles.splice(i, 1);
+      const el = document.getElementById('prev-' + name);
+      if (el) el.remove();
+    }
+
+    // ----- Validation -----
+    function showError(id, msg) {
+      const el = document.getElementById('err-' + id);
+      const input = document.getElementById(id);
+      if (el) { el.textContent = msg; el.classList.add('show'); }
+      if (input) input.classList.add('error');
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.error-msg').forEach(el => el.classList.remove('show'));
+      document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function updateSteps(active) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('step' + i);
+        el.classList.remove('active', 'done');
+        if (i < active) el.classList.add('done');
+        if (i === active) el.classList.add('active');
+      }
+    }
+
+    function handleSubmit() {
+      clearErrors();
+      let valid = true;
+
+      const productName = document.getElementById('productName').value.trim();
+      const category    = document.getElementById('category').value;
+      const price       = parseFloat(document.getElementById('price').value);
+      const quantity    = document.getElementById('quantity').value;
+
+      if (!productName) { showError('productName', 'Product name is required'); valid = false; }
+      if (!category)    { showError('category', 'Select a category'); valid = false; }
+      if (isNaN(price) || price < 0) { showError('price', 'Enter a valid price'); valid = false; }
+      if (quantity === '') { showError('quantity', 'Enter a quantity'); valid = false; }
+
+      if (!valid) {
+        showToast('Please fix the errors above.', 'fail');
+        updateSteps(1);
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Publishing…';
+      updateSteps(4);
+
+      const payload = {
+        name: productName,
+        description: document.getElementById('description').value.trim(),
+        category,
+        brand: document.getElementById('brand').value.trim(),
+        tags,
+        price,
+        comparePrice: document.getElementById('comparePrice').value || null,
+        costPerItem: document.getElementById('costPerItem').value || null,
+        sku: document.getElementById('sku').value.trim(),
+        barcode: document.getElementById('barcode').value.trim(),
+        quantity: parseInt(quantity),
+        weight: document.getElementById('weight').value || null,
+        weightUnit: document.getElementById('weightUnit').value,
+        dimensions: {
+          length: document.getElementById('dimLength').value || null,
+          width: document.getElementById('dimWidth').value || null,
+          height: document.getElementById('dimHeight').value || null,
+        },
+        images: imageFiles.map(f => f.name),
+        settings: {
+          published: document.getElementById('published').checked,
+          trackInventory: document.getElementById('trackInventory').checked,
+          backorders: document.getElementById('backorders').checked,
+          featured: document.getElementById('featured').checked,
+        }
+      };
+
+      console.log('Product payload:', payload);
+
+      setTimeout(() => {
+        showToast('Product published successfully! 🎉', 'success');
+        btn.textContent = 'Published ✓';
+      }, 1400);
+    }
+
+    function saveDraft() {
+      showToast('Draft saved.', 'success');
+    }
+
+    function resetForm() {
+      document.querySelectorAll('input:not([type=checkbox]):not([type=file]), select, textarea').forEach(el => el.value = '');
+      document.querySelectorAll('input[type=checkbox]').forEach(el => el.checked = false);
+      document.getElementById('published').checked = true;
+      document.getElementById('trackInventory').checked = true;
+      tags.length = 0;
+      renderTags();
+      imageFiles.length = 0;
+      previewGrid.innerHTML = '';
+      clearErrors();
+      updateSteps(1);
+      showToast('Form has been reset.', 'success');
+    }
+  </script>
+
+
+</body>
+</html>
